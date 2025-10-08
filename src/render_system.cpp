@@ -42,7 +42,7 @@ namespace render {
 		auto candidates = bvh.intersect(r, ray_t);
 		std::optional<HitRecord> closest_hit;
 		auto closest_so_far = ray_t.max;
-		for (const auto e: candidates)
+		for (const auto e : candidates)
 		{
 			const auto hit = hit_sphere(ecs.getComponent<geom::Sphere>(e), r, geom::Interval(ray_t.min, closest_so_far));
 			if (hit.has_value() && hit->t < closest_so_far) {
@@ -54,24 +54,31 @@ namespace render {
 		return closest_hit;
 	}
 
-	std::optional<Ray> RenderSystem::scatter_lambertian(const Material& mat, const Ray& r, const HitRecord& rec, RNG& rng) const {
+	std::optional<Ray> RenderSystem::scatter_lambertian(const render::TextureStorage& textures,
+		const Material& mat, const Ray& r, const HitRecord& rec, RNG& rng) const {
 		auto scatter_direction = rec.normal + geom::random_unit_vector(rng);
 		if (geom::near_zero(scatter_direction)) {
 			scatter_direction = rec.normal;
 		}
-		return r.scattered(geom::offset(rec.p, scatter_direction, 1e-3), scatter_direction, r.attenuation * mat.albedo);
+		return r.scattered(
+			geom::offset(rec.p, scatter_direction, 1e-3),
+			scatter_direction,
+			r.attenuation * textures.sample(mat.texture, rec.uv, rec.p)
+		);
 	}
 
-	std::optional<Ray> RenderSystem::scatter_metallic(const Material& mat, const Ray& r, const HitRecord& rec, RNG& rng) const {
+	std::optional<Ray> RenderSystem::scatter_metallic(const render::TextureStorage& textures,
+		const Material& mat, const Ray& r, const HitRecord& rec, RNG& rng) const {
 		vec3 reflected = reflect(r.direction, rec.normal);
 		reflected = glm::normalize(reflected) + (mat.fuzz * geom::random_unit_vector(rng));
 		if (glm::dot(reflected, rec.normal) < 0) {
 			return {};
 		}
-		return r.scattered(geom::offset(rec.p, reflected, 1e-3), reflected, r.attenuation * mat.albedo);
+		return r.scattered(geom::offset(rec.p, reflected, 1e-3), reflected, r.attenuation * textures.sample(mat.texture, rec.uv, rec.p));
 	}
 
-	std::optional<Ray> RenderSystem::scatter_dielectric(const Material& mat, const Ray& r, const HitRecord& rec, RNG& rng) const {
+	std::optional<Ray> RenderSystem::scatter_dielectric(const Material& mat, const Ray& r,
+		const HitRecord& rec, RNG& rng) const {
 		double cos_theta = std::fmin(glm::dot(-glm::normalize(r.direction), rec.normal), 1.0);
 		double sin_theta = std::sqrt(1.0 - cos_theta * cos_theta);
 		const double ri = rec.front_face ? (1.0 / mat.refraction_index) : mat.refraction_index;
@@ -88,19 +95,20 @@ namespace render {
 		return r.scattered(p, direction, r.attenuation);//Ray(p,direction,r.attenuation,r.index,0);
 	}
 
-	std::optional<Ray> RenderSystem::scatter(const ECS& ecs, const Ray& r, const HitRecord& rec, RNG& rng) const {
+	std::optional<Ray> RenderSystem::scatter(const ECS& ecs, const render::TextureStorage& textures,
+		const Ray& r, const HitRecord& rec, RNG& rng) const {
 		const double t = rng.random_double();
 		const double s = rng.random_double();
 		if (t > rec.mat.metallic) {
 			if (s > rec.mat.dielectric) {
-				return scatter_lambertian(rec.mat, r, rec, rng);
+				return scatter_lambertian(textures, rec.mat, r, rec, rng);
 			}
 			return scatter_dielectric(rec.mat, r, rec, rng);
 		}
-		return scatter_metallic(rec.mat, r, rec, rng);
+		return scatter_metallic(textures, rec.mat, r, rec, rng);
 	}
 
-	void RenderSystem::render_pixel(const ECS& ecs, const geom::BVH& bvh,
+	void RenderSystem::render_pixel(const ECS& ecs, const geom::BVH& bvh, const render::TextureStorage& textures,
 		const Camera& cam, int x, int y, std::vector<color>& pixel_colors, RNG& rng) const {
 		for (int sample = 0; sample < cam.samples_per_pixel; ++sample) {
 			Ray r = cam.get_ray(x, y, rng);
@@ -111,7 +119,7 @@ namespace render {
 				const std::optional<HitRecord> closest_hit = hit(ecs, bvh, r, geom::Interval(0, infinity));
 				if (closest_hit.has_value()) {
 					const vec3 direction = closest_hit->normal + geom::random_unit_vector(rng);
-					const auto new_ray = scatter(ecs, r, closest_hit.value(), rng);
+					const auto new_ray = scatter(ecs, textures, r, closest_hit.value(), rng);
 					if (new_ray.has_value()) {
 						r = new_ray.value();
 					}
@@ -133,6 +141,7 @@ namespace render {
 	void RenderSystem::render_tile(int i0, int i1, int j0, int j1,
 		const ECS& ecs,
 		const geom::BVH& bvh,
+		const render::TextureStorage& textures,
 		const Camera& cam,
 		std::vector<color>& pixel_colors,
 		std::atomic<int>& finished_blocklines,
@@ -151,7 +160,7 @@ namespace render {
 						const std::optional<HitRecord> closest_hit = hit(ecs, bvh, r, geom::Interval(0, infinity));
 						if (closest_hit.has_value()) {
 							const vec3 direction = closest_hit->normal + geom::random_unit_vector(thread_rng);
-							const auto new_ray = scatter(ecs, r, closest_hit.value(), thread_rng);
+							const auto new_ray = scatter(ecs, textures, r, closest_hit.value(), thread_rng);
 							if (new_ray.has_value()) {
 								r = new_ray.value();
 							}
@@ -174,7 +183,7 @@ namespace render {
 
 	}
 
-	std::vector<float> RenderSystem::render_ecs(const ECS& ecs, const geom::BVH& bvh, const Camera& cam, RNG& rng) const {
+	std::vector<float> RenderSystem::render_ecs(const ECS& ecs, const geom::BVH& bvh, const render::TextureStorage& textures, const Camera& cam, RNG& rng) const {
 		std::vector<color> pixel_colors(cam.width * cam.height, color(0., 0., 0.));
 
 		ProgressBar bar{
@@ -206,6 +215,7 @@ namespace render {
 					i0, i1, j0, j1,
 					std::cref(ecs),
 					std::cref(bvh),
+					std::cref(textures),
 					std::cref(cam),
 					std::ref(pixel_colors),
 					std::ref(finished_blocklines),

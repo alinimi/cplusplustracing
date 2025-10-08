@@ -23,6 +23,7 @@ namespace render {
         vec3 normal;
         bool front_face;
         Material mat;
+        vec2 uv;
     };
 
 }

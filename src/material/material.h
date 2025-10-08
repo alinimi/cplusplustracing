@@ -1,11 +1,12 @@
 #ifndef MATERIAL_H
 #define MATERIAL_H
 
+#include "texture.h"
 #include "../common.h"
 
 namespace render {
   struct Material {
-    color albedo;
+    TextureID texture;
     double metallic;
     double dielectric;
     double fuzz = 0.;
