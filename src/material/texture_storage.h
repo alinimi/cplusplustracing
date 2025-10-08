@@ -24,12 +24,13 @@ namespace render {
                 if constexpr (std::is_same_v<T, SolidTexture>)
                     return t.albedo;
 
-                else if constexpr (std::is_same_v<T, CheckerTexture>)
-                    return (std::sin(t.scale_inv * pos.x) *
-                        std::sin(t.scale_inv * pos.y) *
-                        std::sin(t.scale_inv * pos.z) < 0)
-                    ? sample(t.even, uv, pos) : sample(t.odd, uv, pos);
-
+                else if constexpr (std::is_same_v<T, CheckerTexture>) {
+                    const auto xInteger = int(std::floor(t.scale_inv * pos.x));
+                    const auto yInteger = int(std::floor(t.scale_inv * pos.y));
+                    const auto zInteger = int(std::floor(t.scale_inv * pos.z));
+                    const bool isEven = (xInteger + yInteger + zInteger) % 2 == 0;
+                    return isEven ? sample(t.even, uv, pos) : sample(t.odd, uv, pos);
+                }
                 }, tex);
         }
 
