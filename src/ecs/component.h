@@ -1,8 +1,7 @@
-#ifndef COMPONENT_H
-#define COMPONENT_H
+#pragma once
 
 #include <ranges>
-#include "entity.h"
+#include <ecs/entity.h>
 
 inline ComponentType nextComponentID = 0;
 
@@ -145,4 +144,3 @@ private:
     std::array<std::unique_ptr<IComponentArray>, MAX_COMPONENTS> m_componentArrays{}; // Maps component ID to its array
 };
 
-#endif

@@ -1,6 +1,5 @@
 
-#ifndef COMMON_H
-#define COMMON_H
+#pragma once
 #define GLM_ENABLE_EXPERIMENTAL
 #include <limits>
 #include <glm/gtx/norm.hpp>
@@ -8,6 +7,9 @@
 #include <functional>
 #include <random>
 #include <glm/glm.hpp>
+
+
+
 using point3 = glm::dvec3;
 using color = glm::dvec3;
 using vec3 = glm::dvec3;
@@ -57,4 +59,4 @@ inline void for2dTiled(int N, int M, int tileH, int tileW,
     }
 }
 
-#endif // COMMON_H
+ // COMMON_H

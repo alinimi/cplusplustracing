@@ -1,7 +1,7 @@
-#ifndef TEXTURE_H
-#define TEXTURE_H
+#pragma once
 
-#include "../common.h"
+#include <common.h>
+#include <rtw_image.h>
 
 namespace render {
     using TextureID = uint32_t;
@@ -15,6 +15,9 @@ namespace render {
         TextureID even;
         TextureID odd;
     };
+
+    struct ImageTexture {
+        RTWImage image;
+    };
 }
 
-#endif

@@ -1,17 +1,26 @@
 #include <chrono>
 #include <iostream>
 #include <vector>
+
+
+
+
+#include <glm/glm.hpp>
+#include <ecs/ECS.h>
+#include <geometry/bounds.h>
+#include <geometry/hittable.h>
+#include <material/material.h>
+#include <material/texture_manager.h>
+#include <render_system.h>
+#include <bounds_update_system.h>
+#include <bvh_system.h>
+
+
+#include <rtw_stb_image_loader.h>
+
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include <stb_image_write.h>
-#include <glm/glm.hpp>
-#include "ecs/ECS.h"
-#include "geometry/bounds.h"
-#include "geometry/hittable.h"
-#include "material/material.h"
-#include "material/texture_storage.h"
-#include "render_system.h"
-#include "bounds_update_system.h"
-#include "bvh_system.h"
+
 
 
 int bouncing_spheres() {
@@ -28,7 +37,7 @@ int bouncing_spheres() {
     auto& bvhSystem = ecs.registerSystem<geom::BVHSystem>();
     EntityManager entityManager;
 
-    render::TextureStorage textures;
+    render::TextureManager textures;
     render::TextureID white = textures.add(render::SolidTexture{ .albedo{.9,.9,.9} });
     render::TextureID green = textures.add(render::SolidTexture{ .albedo{.2,.3,.1} });
     render::TextureID checkered = textures.add(render::CheckerTexture{ .scale_inv = 3.125 * 2.,.even = white,.odd = green });
@@ -160,7 +169,7 @@ int checkered_spheres() {
     auto& bvhSystem = ecs.registerSystem<geom::BVHSystem>();
     EntityManager entityManager;
 
-    render::TextureStorage textures;
+    render::TextureManager textures;
     render::TextureID green = textures.add(render::SolidTexture{ .albedo{.2,.3,.1} });
     render::TextureID white = textures.add(render::SolidTexture{ .albedo{.9,.9,.9} });
     render::TextureID checkered = textures.add(render::CheckerTexture{ .scale_inv = 3.125,.even = green,.odd = white });
@@ -180,7 +189,7 @@ int checkered_spheres() {
 
     render::Camera cam({
         .image_width = 400,
-        .samples_per_pixel=100,
+        .samples_per_pixel = 100,
         .max_depth = 50,
         .lookfrom{ 13., 2., 3. },
         .lookat{ 0., 0., 0. },
@@ -226,12 +235,88 @@ int checkered_spheres() {
     return 0;
 }
 
+int earth() {
+    ECS ecs;
 
+    RNG rng = RNG(3);
+
+    ecs.registerComponent<geom::Sphere>();
+    ecs.registerComponent<render::Material>();
+    ecs.registerComponent<geom::Bounds>();
+
+    auto& renderSystem = ecs.registerSystem<render::RenderSystem>();
+    auto& boundsSystem = ecs.registerSystem<geom::BoundsUpdateSystem>();
+    auto& bvhSystem = ecs.registerSystem<geom::BVHSystem>();
+    EntityManager entityManager;
+
+    render::TextureManager textures;
+    auto sat = RTWImageLoader().load("earthmap.jpg");
+    if(!sat){
+        return 1;
+    }
+
+    render::TextureID earth_tex = textures.add(render::ImageTexture{ .image = std::move(*sat) });
+
+    const Entity firstSphere = ecs.createEntity();
+    ecs.addComponent(firstSphere, geom::Sphere{ .center{0., 0., 0.}, .radius = 2. });
+    ecs.addComponent(firstSphere, render::Material{ .texture = earth_tex });
+    ecs.addComponent(firstSphere, geom::Bounds{});
+
+    const int channels = 3; // RGB
+
+    render::Camera cam({
+        .image_width = 400,
+        .samples_per_pixel = 100,
+        .max_depth = 50,
+        .lookfrom{ 0., 0., 12. },
+        .lookat{ 0., 0., 0. },
+        });
+
+    // TODO: implement view cache invalidation, probably via registration in the ecs
+    geom::BoundsView bounds_view{
+            ecs.getComponentArray<geom::Sphere>(),
+            ecs.getComponentArray<geom::Bounds>()
+    };
+
+    render::RenderBVHView bvh_view{
+            ecs.getComponentArray<geom::Sphere>(),
+            ecs.getComponentArray<render::Material>(),
+            ecs.getComponentArray<geom::Bounds>()
+    };
+
+    boundsSystem.update_bounds(bounds_view);
+    auto bvh = bvhSystem.build(bvh_view, rng);
+
+    auto t1 = std::chrono::high_resolution_clock::now();
+    const auto image = renderSystem.render_ecs(
+        ecs,
+        bvh,
+        textures,
+        cam,
+        rng
+    );
+    auto t2 = std::chrono::high_resolution_clock::now();
+    auto sec = std::chrono::duration_cast<std::chrono::seconds>(t2 - t1);
+    auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(t2 - t1);
+
+    std::clog << "render took " << sec.count() << "s " << (ms - sec).count() << "ms" << std::endl;
+    std::clog << "Image data created successfully!" << std::endl;
+
+    if (stbi_write_hdr("../../dummy.hdr", cam.width, cam.height, channels, image.data())) {
+        std::clog << "Saved dummy.hdr successfully!" << std::endl;
+    }
+    else {
+        std::cerr << "Failed to save dummy.hdr!" << std::endl;
+        return 1;
+    }
+    return 0;
+}
 
 
 int main() {
-    switch (2) {
+    switch (3) {
     case 1: return bouncing_spheres();
     case 2: return checkered_spheres();
+    case 3:  earth();             break;
     }
 }

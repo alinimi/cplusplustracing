@@ -1,15 +1,15 @@
-#ifndef TEXTURE_STORAGE_H
-#define TEXTURE_STORAGE_H
+#pragma once
 
 #include <variant>
 #include <vector>
-#include "texture.h"
+#include <material/texture.h>
+#include <geometry/interval.h>
 
 
 namespace render {
-    using TextureVariant = std::variant<CheckerTexture, SolidTexture>;
+    using TextureVariant = std::variant<CheckerTexture, SolidTexture, ImageTexture>;
 
-    class TextureStorage {
+    class TextureManager {
     public:
         TextureID add(TextureVariant texture) {
             textures.push_back(std::move(texture));
@@ -31,6 +31,21 @@ namespace render {
                     const bool isEven = (xInteger + yInteger + zInteger) % 2 == 0;
                     return isEven ? sample(t.even, uv, pos) : sample(t.odd, uv, pos);
                 }
+
+                else if constexpr (std::is_same_v<T, ImageTexture>) {
+                    // If we have no texture data, then return solid cyan as a debugging aid.
+                    if (t.image.height() <= 0) return color(0, 1, 1);
+
+                    // Clamp input texture coordinates to [0,1] x [1,0]
+                    auto u = geom::Interval(0, 1).clamp(uv[0]);
+                    auto v = 1.0 - geom::Interval(0, 1).clamp(uv[1]);  // Flip V to image coordinates
+
+                    auto i = int(u * t.image.width());
+                    auto j = int(v * t.image.height());
+                    auto pixel = t.image.pixel_data(i, j);
+
+                    return color(pixel[0], pixel[1], pixel[2]);
+                }
                 }, tex);
         }
 
@@ -39,4 +54,3 @@ namespace render {
     };
 }
 
-#endif

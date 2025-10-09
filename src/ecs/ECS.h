@@ -1,11 +1,10 @@
-#ifndef ECS_H
-#define ECS_H
+#pragma once
 #include <cassert>
 #include <stdexcept>
 #include <memory>
-#include "entity.h"
-#include "component.h"
-#include "system.h"
+#include <ecs/entity.h>
+#include <ecs/component.h>
+#include <ecs/system.h>
 
 // TODO: Create const getters for read-only systems
 
@@ -69,4 +68,4 @@ private:
     SystemManager m_systemManager; // Manages systems
 };
 
-#endif // ECS_H
+ // ECS_H

@@ -1,11 +1,10 @@
-#ifndef BVH_H
-#define BVH_H
+#pragma once
 
 #include <stack>
-#include "bounds.h"
-#include "interval.h"
-#include "ray.h"
-#include "../common.h"
+#include <geometry/bounds.h>
+#include <geometry/interval.h>
+#include <geometry/ray.h>
+#include <common.h>
 
 
 namespace geom {
@@ -69,5 +68,5 @@ namespace geom {
 
 }
 
-#endif
+
 

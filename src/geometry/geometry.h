@@ -1,4 +1,4 @@
-#include "../common.h"
+#include <common.h>
 
 
 namespace geom {
@@ -64,5 +64,4 @@ namespace geom {
         auto s = 1e-8;
         return (std::fabs(n.x) < s) && (std::fabs(n.y) < s) && (std::fabs(n.z) < s);
     }
-
 }

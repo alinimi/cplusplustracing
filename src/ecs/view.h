@@ -1,7 +1,6 @@
-#ifndef VIEW_H
-#define VIEW_H
+#pragma once
 
-#include "component.h"
+#include <ecs/component.h>
 
 
 
@@ -109,4 +108,3 @@ private:
 };
 
 
-#endif

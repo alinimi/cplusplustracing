@@ -1,8 +1,7 @@
-#ifndef MATERIAL_H
-#define MATERIAL_H
+#pragma once
 
-#include "texture.h"
-#include "../common.h"
+#include <material/texture.h>
+#include <common.h>
 
 namespace render {
   struct Material {
@@ -15,4 +14,3 @@ namespace render {
 
 }
 
-#endif

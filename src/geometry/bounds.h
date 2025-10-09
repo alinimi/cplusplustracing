@@ -1,8 +1,7 @@
-#ifndef BOUNDS_H
-#define BOUNDS_H
+#pragma once
 
-#include "../common.h"
-#include "interval.h"
+#include <common.h>
+#include <geometry/interval.h>
 
 namespace geom {
     // TODO: Clarify why the separation between Bounds and AABB exists: will we use local coordinates
@@ -66,4 +65,3 @@ namespace geom {
 }
 
 
-#endif

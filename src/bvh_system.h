@@ -1,10 +1,9 @@
 
-#ifndef BVH_SYSTEM_H
-#define BVH_SYSTEM_H
+#pragma once
 
 #include <functional>
 #include <stack>
-#include "common.h"
+#include <common.h>
 
 namespace geom {
     class BVHSystem :public System {
@@ -66,5 +65,5 @@ namespace geom {
     };
 }
 
-#endif
+
 

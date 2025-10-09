@@ -1,8 +1,7 @@
-#ifndef RAY_H
-#define RAY_H
+#pragma once
 
 
-#include "../common.h"
+#include <common.h>
 
 
 namespace render {
@@ -57,4 +56,4 @@ namespace render {
 
 }
 
-#endif // RAY_H
+ // RAY_H

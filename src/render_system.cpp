@@ -1,12 +1,12 @@
-#include "common.h"
+#include <common.h>
 #include <iostream>
 #include <thread>
 #include <tuple>
-#include "ecs/entity.h"
-#include "render_system.h"
-#include "camera.h"
-#include "geometry/interval.h"
-#include "material/material.h"
+#include <ecs/entity.h>
+#include <render_system.h>
+#include <camera.h>
+#include <geometry/interval.h>
+#include <material/material.h>
 
 namespace render {
 
@@ -34,8 +34,9 @@ namespace render {
 
 		const auto rec_t = root;
 		const auto point = r.at(rec_t);
-
-		return HitRecord{ rec_t,point,(point - current_center) / sphere.radius,r };
+		const auto outward_normal = (point - current_center) / sphere.radius;
+		const auto uv = geom::Sphere::compute_uv(outward_normal);
+		return HitRecord{ rec_t, point, outward_normal, r, uv };
 	}
 
 	std::optional<HitRecord> RenderSystem::hit(const ECS& ecs, const geom::BVH& bvh, const Ray& r, geom::Interval ray_t) const {
@@ -54,7 +55,7 @@ namespace render {
 		return closest_hit;
 	}
 
-	std::optional<Ray> RenderSystem::scatter_lambertian(const render::TextureStorage& textures,
+	std::optional<Ray> RenderSystem::scatter_lambertian(const render::TextureManager& textures,
 		const Material& mat, const Ray& r, const HitRecord& rec, RNG& rng) const {
 		auto scatter_direction = rec.normal + geom::random_unit_vector(rng);
 		if (geom::near_zero(scatter_direction)) {
@@ -67,7 +68,7 @@ namespace render {
 		);
 	}
 
-	std::optional<Ray> RenderSystem::scatter_metallic(const render::TextureStorage& textures,
+	std::optional<Ray> RenderSystem::scatter_metallic(const render::TextureManager& textures,
 		const Material& mat, const Ray& r, const HitRecord& rec, RNG& rng) const {
 		vec3 reflected = reflect(r.direction, rec.normal);
 		reflected = glm::normalize(reflected) + (mat.fuzz * geom::random_unit_vector(rng));
@@ -95,7 +96,7 @@ namespace render {
 		return r.scattered(p, direction, r.attenuation);//Ray(p,direction,r.attenuation,r.index,0);
 	}
 
-	std::optional<Ray> RenderSystem::scatter(const ECS& ecs, const render::TextureStorage& textures,
+	std::optional<Ray> RenderSystem::scatter(const ECS& ecs, const render::TextureManager& textures,
 		const Ray& r, const HitRecord& rec, RNG& rng) const {
 		const double t = rng.random_double();
 		const double s = rng.random_double();
@@ -108,7 +109,7 @@ namespace render {
 		return scatter_metallic(textures, rec.mat, r, rec, rng);
 	}
 
-	void RenderSystem::render_pixel(const ECS& ecs, const geom::BVH& bvh, const render::TextureStorage& textures,
+	void RenderSystem::render_pixel(const ECS& ecs, const geom::BVH& bvh, const render::TextureManager& textures,
 		const Camera& cam, int x, int y, std::vector<color>& pixel_colors, RNG& rng) const {
 		for (int sample = 0; sample < cam.samples_per_pixel; ++sample) {
 			Ray r = cam.get_ray(x, y, rng);
@@ -141,7 +142,7 @@ namespace render {
 	void RenderSystem::render_tile(int i0, int i1, int j0, int j1,
 		const ECS& ecs,
 		const geom::BVH& bvh,
-		const render::TextureStorage& textures,
+		const render::TextureManager& textures,
 		const Camera& cam,
 		std::vector<color>& pixel_colors,
 		std::atomic<int>& finished_blocklines,
@@ -183,7 +184,7 @@ namespace render {
 
 	}
 
-	std::vector<float> RenderSystem::render_ecs(const ECS& ecs, const geom::BVH& bvh, const render::TextureStorage& textures, const Camera& cam, RNG& rng) const {
+	std::vector<float> RenderSystem::render_ecs(const ECS& ecs, const geom::BVH& bvh, const render::TextureManager& textures, const Camera& cam, RNG& rng) const {
 		std::vector<color> pixel_colors(cam.width * cam.height, color(0., 0., 0.));
 
 		ProgressBar bar{

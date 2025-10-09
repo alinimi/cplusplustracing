@@ -1,10 +1,9 @@
-#ifndef BOUNDS_UPDATE_SYSTEM_H
-#define BOUNDS_UPDATE_SYSTEM_H
+#pragma once
 
-#include "geometry/hittable.h"
-#include "geometry/bounds.h"
-#include "ecs/system.h"
-#include "ecs/view.h"
+#include <geometry/hittable.h>
+#include <geometry/bounds.h>
+#include <ecs/system.h>
+#include <ecs/view.h>
 
 namespace geom {
     using BoundsView = View<geom::Sphere, geom::Bounds>;
@@ -34,4 +33,4 @@ namespace geom {
     };
 }
 
-#endif // BOUNDS_UPDATE_SYSTEM_H
+ // BOUNDS_UPDATE_SYSTEM_H

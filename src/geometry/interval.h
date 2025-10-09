@@ -1,9 +1,8 @@
-#ifndef INTERVAL_H
-#define INTERVAL_H
+#pragma once
 
 
 #include <algorithm>
-#include "../common.h"
+#include <common.h>
 
 namespace geom {
 
@@ -48,4 +47,4 @@ namespace geom {
     inline constexpr Interval Interval::universe = Interval(-infinity, +infinity);
 
 }
-#endif //INTERVAL_H
+ //INTERVAL_H

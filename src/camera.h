@@ -1,8 +1,7 @@
-#ifndef CAMERA_H
-#define CAMERA_H
+#pragma once
 
-#include "geometry/ray.h"
-#include "geometry/geometry.h"
+#include <geometry/ray.h>
+#include <geometry/geometry.h>
 
 namespace render {
 
@@ -87,4 +86,4 @@ namespace render {
 
 
 }
-#endif // CAMERA_H
+ // CAMERA_H
