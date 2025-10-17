@@ -11,12 +11,12 @@
 #include <geometry/hittable.h>
 #include <material/material.h>
 #include <material/texture_manager.h>
-#include <render_system.h>
-#include <bounds_update_system.h>
-#include <bvh_system.h>
+#include <system/bounds_update_system.h>
+#include <system/bvh_system.h>
+#include <system/render_system.h>
 
 
-#include <rtw_stb_image_loader.h>
+#include <image/rtw_stb_image_loader.h>
 
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include <stb_image_write.h>

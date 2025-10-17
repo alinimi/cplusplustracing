@@ -1,7 +1,7 @@
 #pragma once
 
-#include <common.h>
-#include <rtw_image.h>
+#include <common/common.h>
+#include <image/rtw_image.h>
 
 namespace render {
     using TextureID = uint32_t;

@@ -1,7 +1,7 @@
 #pragma once
 
 #include <material/texture.h>
-#include <common.h>
+#include <common/common.h>
 
 namespace render {
   struct Material {

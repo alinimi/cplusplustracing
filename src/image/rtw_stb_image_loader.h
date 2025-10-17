@@ -4,7 +4,7 @@
 #include <cstdlib>
 #include <iostream>
 #include <optional>
-#include <rtw_image.h>
+#include <image/rtw_image.h>
 
 
 

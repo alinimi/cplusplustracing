@@ -1,10 +1,10 @@
-#include <common.h>
+#include <common/common.h>
 #include <iostream>
 #include <thread>
 #include <tuple>
 #include <ecs/entity.h>
-#include <render_system.h>
-#include <camera.h>
+#include <system/render_system.h>
+#include <render/camera.h>
 #include <geometry/interval.h>
 #include <material/material.h>
 

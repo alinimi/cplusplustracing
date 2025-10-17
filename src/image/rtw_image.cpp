@@ -1,4 +1,4 @@
-#include <rtw_image.h>
+#include <image/rtw_image.h>
 
 RTWImage::RTWImage(int w, int h, std::unique_ptr<float, void(*)(void*)> data, int floats_per_pixel)
     : image_width(w), image_height(h), fdata(std::move(data)), floats_per_pixel(floats_per_pixel) {

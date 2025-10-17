@@ -3,15 +3,16 @@
 
 #include <functional>
 #include <stack>
-#include <common.h>
+#include <common/common.h>
+#include <geometry/bvh.h>
 
 namespace geom {
     class BVHSystem :public System {
     public:
 
         template<typename View>
-        geom::BVH build(const View& view, RNG& rng) {
-            geom::BVH bvh;
+        BVH build(const View& view, RNG& rng) {
+            BVH bvh;
             std::vector<std::tuple<Entity, std::reference_wrapper<geom::Bounds>>> leaves;
             for (const auto elem : view) {
                 leaves.emplace_back(std::get<Entity>(elem),std::get<geom::Bounds&>(elem));
@@ -22,7 +23,7 @@ namespace geom {
             while (!ranges.empty()) {
                 const auto [start, end, parent] = ranges.top();
                 ranges.pop();
-                geom::BVHNode next_node;
+                BVHNode next_node;
                 auto envelope = std::get<1>(leaves[start]).get();
                 for (int i = start + 1; i < end; i++) {
                     envelope = geom::Bounds(envelope, std::get<1>(leaves[i]).get());

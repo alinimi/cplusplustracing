@@ -1,4 +1,4 @@
-#include <rtw_stb_image_loader.h>
+#include <image/rtw_stb_image_loader.h>
 
 #define STB_IMAGE_IMPLEMENTATION
 #include <stb_image.h>

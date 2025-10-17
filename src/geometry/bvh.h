@@ -1,10 +1,10 @@
 #pragma once
 
 #include <stack>
+#include <common/common.h>
 #include <geometry/bounds.h>
 #include <geometry/interval.h>
-#include <geometry/ray.h>
-#include <common.h>
+#include <render/ray.h>
 
 
 namespace geom {

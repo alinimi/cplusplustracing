@@ -1,7 +1,6 @@
 #pragma once
 
 
-#include <common.h>
 namespace geom {
     struct Sphere {
         point3 center;

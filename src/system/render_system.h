@@ -2,14 +2,14 @@
 
 #include <optional>
 #include <indicators/progress_bar.hpp>
-#include <camera.h>
 #include <ecs/ECS.h>
 #include <ecs/view.h>
 #include <geometry/bvh.h>
 #include <geometry/hittable.h>
-#include <geometry/hit_record.h>
 #include <geometry/interval.h>
 #include <material/texture_manager.h>
+#include <render/camera.h>
+#include <render/hit_record.h>
 
 using namespace indicators;
 

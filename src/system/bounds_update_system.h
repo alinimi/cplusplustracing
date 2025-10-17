@@ -1,5 +1,6 @@
 #pragma once
 
+#include <geometry/geometry.h>
 #include <geometry/hittable.h>
 #include <geometry/bounds.h>
 #include <ecs/system.h>
@@ -14,7 +15,7 @@ namespace geom {
             {
                 vec3 minp = sphere.center - vec3(sphere.radius, sphere.radius, sphere.radius);
                 vec3 maxp = sphere.center + vec3(sphere.radius, sphere.radius, sphere.radius);
-                if (near_zero(sphere.direction)) {
+                if (geom::near_zero(sphere.direction)) {
                     bounds = Bounds(minp, maxp);
                 }
                 else {

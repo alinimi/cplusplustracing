@@ -1,7 +1,7 @@
 #pragma once
 
-#include <geometry/ray.h>
 #include <geometry/geometry.h>
+#include <render/ray.h>
 
 namespace render {
 
