@@ -6,6 +6,7 @@
 
 
 #include <glm/glm.hpp>
+#include <algorithm/perlin.h>
 #include <ecs/ECS.h>
 #include <geometry/bounds.h>
 #include <geometry/hittable.h>
@@ -251,7 +252,7 @@ int earth() {
 
     render::TextureManager textures;
     auto sat = RTWImageLoader().load("earthmap.jpg");
-    if(!sat){
+    if (!sat) {
         return 1;
     }
 
@@ -313,10 +314,92 @@ int earth() {
 }
 
 
+
+int perlin_spheres() {
+    ECS ecs;
+
+    RNG rng = RNG(3);
+
+    ecs.registerComponent<geom::Sphere>();
+    ecs.registerComponent<render::Material>();
+    ecs.registerComponent<geom::Bounds>();
+
+    auto& renderSystem = ecs.registerSystem<render::RenderSystem>();
+    auto& boundsSystem = ecs.registerSystem<geom::BoundsUpdateSystem>();
+    auto& bvhSystem = ecs.registerSystem<geom::BVHSystem>();
+    EntityManager entityManager;
+
+    render::TextureManager textures;
+
+    render::TextureID perlin_tex = textures.add(render::NoiseTexture{ .noise_gen = algorithm::Perlin(rng) , .scale = 4 });
+
+    const Entity firstSphere = ecs.createEntity();
+    ecs.addComponent(firstSphere, geom::Sphere{ .center{0., -1000., 0.}, .radius = 1000. });
+    ecs.addComponent(firstSphere, render::Material{ .texture = perlin_tex });
+    ecs.addComponent(firstSphere, geom::Bounds{});
+
+    const Entity secondSphere = ecs.createEntity();
+    ecs.addComponent(secondSphere, geom::Sphere{ .center{0., 2., 0.}, .radius = 2. });
+    ecs.addComponent(secondSphere, render::Material{ .texture = perlin_tex });
+    ecs.addComponent(secondSphere, geom::Bounds{});
+
+    const int channels = 3; // RGB
+
+    render::Camera cam({
+        .image_width = 400,
+        .samples_per_pixel = 100,
+        .max_depth = 50,
+        .lookfrom{ 13., 2., 3. },
+        .lookat{ 0., 0., 0. },
+        });
+
+    // TODO: implement view cache invalidation, probably via registration in the ecs
+    geom::BoundsView bounds_view{
+            ecs.getComponentArray<geom::Sphere>(),
+            ecs.getComponentArray<geom::Bounds>()
+    };
+
+    render::RenderBVHView bvh_view{
+            ecs.getComponentArray<geom::Sphere>(),
+            ecs.getComponentArray<render::Material>(),
+            ecs.getComponentArray<geom::Bounds>()
+    };
+
+    boundsSystem.update_bounds(bounds_view);
+    auto bvh = bvhSystem.build(bvh_view, rng);
+
+    auto t1 = std::chrono::high_resolution_clock::now();
+    const auto image = renderSystem.render_ecs(
+        ecs,
+        bvh,
+        textures,
+        cam,
+        rng
+    );
+    auto t2 = std::chrono::high_resolution_clock::now();
+    auto sec = std::chrono::duration_cast<std::chrono::seconds>(t2 - t1);
+    auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(t2 - t1);
+
+    std::clog << "render took " << sec.count() << "s " << (ms - sec).count() << "ms" << std::endl;
+    std::clog << "Image data created successfully!" << std::endl;
+
+    if (stbi_write_hdr("../../dummy.hdr", cam.width, cam.height, channels, image.data())) {
+        std::clog << "Saved dummy.hdr successfully!" << std::endl;
+    }
+    else {
+        std::cerr << "Failed to save dummy.hdr!" << std::endl;
+        return 1;
+    }
+    return 0;
+}
+
+
 int main() {
-    switch (3) {
+    switch (4) {
     case 1: return bouncing_spheres();
     case 2: return checkered_spheres();
-    case 3:  earth();             break;
+    case 3:  earth();
+    case 4:  perlin_spheres();
+        break;
     }
 }

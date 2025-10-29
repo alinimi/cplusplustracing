@@ -7,7 +7,7 @@
 
 
 namespace render {
-    using TextureVariant = std::variant<CheckerTexture, SolidTexture, ImageTexture>;
+    using TextureVariant = std::variant<CheckerTexture, SolidTexture, ImageTexture, NoiseTexture>;
 
     class TextureManager {
     public:
@@ -16,7 +16,7 @@ namespace render {
             return textures.size() - 1;
         }
 
-        color sample(TextureID id, vec2 uv, vec3 pos) const {
+        color sample(TextureID id, vec2 uv, point3 pos) const {
             const auto& tex = textures[id];
             return std::visit([&](auto&& t) -> vec3 {
                 using T = std::decay_t<decltype(t)>;
@@ -45,6 +45,9 @@ namespace render {
                     auto pixel = t.image.pixel_data(i, j);
 
                     return color(pixel[0], pixel[1], pixel[2]);
+                }
+                else if constexpr (std::is_same_v<T, NoiseTexture>) {
+                    return color(1., 1., 1.) * 0.5 * (1 + t.noise_gen.noise(t.scale * pos));
                 }
                 }, tex);
         }

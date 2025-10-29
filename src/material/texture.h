@@ -1,5 +1,6 @@
 #pragma once
 
+#include <algorithm/perlin.h>
 #include <common/common.h>
 #include <image/rtw_image.h>
 
@@ -18,6 +19,10 @@ namespace render {
 
     struct ImageTexture {
         RTWImage image;
+    };
+    struct NoiseTexture {
+        algorithm::Perlin noise_gen;
+        double scale = 1;
     };
 }
 

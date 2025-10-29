@@ -1,3 +1,4 @@
+add_subdirectory("algorithm")
 add_subdirectory("common")
 add_subdirectory("ecs")
 add_subdirectory("geometry")
