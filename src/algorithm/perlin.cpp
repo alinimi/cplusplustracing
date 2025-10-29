@@ -13,7 +13,7 @@ namespace algorithm {
         Perlin::permute<point_count>(perm_z, rng);
     }
 
-    const double Perlin::noise(const point3& p) const {
+    double Perlin::noise3D(const point3& p) const {
         constexpr double F3 = 1.0 / 3.0;
         const double s = (p.x + p.y + p.z) * F3; // Very nice and simple skew factor for 3D
         const int i = std::floor(p.x + s);
@@ -91,26 +91,26 @@ namespace algorithm {
 
         double n0, n1, n2, n3; // Noise contributions from the four corners
 
-        double t0 = 0.6 - glm::length2(p0);
+        double t0 = 0.5 - glm::length2(p0);
 
         if (t0 < 0) n0 = 0.0;
         else {
             t0 *= t0;
             n0 = t0 * t0 * glm::dot(grad3[gi0], p0);
         }
-        double t1 = 0.6 - glm::length2(p1);
+        double t1 = 0.5 - glm::length2(p1);
         if (t1 < 0) n1 = 0.0;
         else {
             t1 *= t1;
             n1 = t1 * t1 * glm::dot(grad3[gi1], p1);
         }
-        double t2 = 0.6 - glm::length2(p2);
+        double t2 = 0.5 - glm::length2(p2);
         if (t2 < 0) n2 = 0.0;
         else {
             t2 *= t2;
             n2 = t2 * t2 * glm::dot(grad3[gi2], p2);
         }
-        double t3 = 0.6 - glm::length2(p3);
+        double t3 = 0.5 - glm::length2(p3);
         if (t3 < 0) n3 = 0.0;
         else {
             t3 *= t3;
@@ -121,17 +121,17 @@ namespace algorithm {
     }
 
 
+    double Perlin::turbulence3D(const point3& p, int depth) const {
+        auto accum = 0.0;
+        auto temp_p = p;
+        auto weight = 1.0;
 
-    // static double trilinear_interp(double c[2][2][2], double u, double v, double w) {
-    //     auto accum = 0.0;
-    //     for (int i = 0; i < 2; i++)
-    //         for (int j = 0; j < 2; j++)
-    //             for (int k = 0; k < 2; k++)
-    //                 accum += (i * u + (1 - i) * (1 - u))
-    //                 * (j * v + (1 - j) * (1 - v))
-    //                 * (k * w + (1 - k) * (1 - w))
-    //                 * c[i][j][k];
+        for (int i = 0; i < depth; i++) {
+            accum += weight * noise3D(temp_p);
+            weight *= 0.5;
+            temp_p *= 2;
+        }
 
-    //     return accum;
-    // }
+        return std::fabs(accum);
+    }
 }

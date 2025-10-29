@@ -17,7 +17,8 @@ namespace algorithm {
                 p[target] = tmp;
             }
         }
-        const double noise(const point3& p) const;
+        double noise3D(const point3& p) const;
+        double turbulence3D(const point3& p, int depth) const;
 
     private:
         static constexpr int point_count = 256;

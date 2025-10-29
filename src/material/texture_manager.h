@@ -47,7 +47,7 @@ namespace render {
                     return color(pixel[0], pixel[1], pixel[2]);
                 }
                 else if constexpr (std::is_same_v<T, NoiseTexture>) {
-                    return color(1., 1., 1.) * 0.5 * (1 + t.noise_gen.noise(t.scale * pos));
+                    return color(1., 1., 1.) * t.noise_gen.turbulence3D(t.scale * pos, 7);
                 }
                 }, tex);
         }
