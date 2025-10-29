@@ -15,21 +15,18 @@ namespace algorithm {
 
     double Perlin::noise3D(const point3& p) const {
         constexpr double F3 = 1.0 / 3.0;
-        const double s = (p.x + p.y + p.z) * F3; // Very nice and simple skew factor for 3D
+        const double s = (p.x + p.y + p.z) * F3;
         const int i = std::floor(p.x + s);
         const int j = std::floor(p.y + s);
         const int k = std::floor(p.z + s);
 
         constexpr double G3 = 1.0 / 6.0;
         const double t = (i + j + k) * G3;
-        const vec3 P0 = vec3(i, j, k) - t; //Cell origin
-        const vec3 p0 = p - P0; // Offset
+        const vec3 P0 = vec3(i, j, k) - t;
+        const vec3 p0 = p - P0;
 
-        // For the 3D case, the simplex shape is a slightly irregular tetrahedron.
-        // Determine which simplex we are in.
-        ivec3 v1; // Offsets for second corner of simplex in (i,j,k) coords
-        ivec3 v2; // Offsets for third corner of simplex in (i,j,k) coords
-
+        ivec3 v1;
+        ivec3 v2;
 
         int index = ((p0.x > p0.y) << 2) + ((p0.x > p0.z) << 1) + (int)(p0.y > p0.z);
 
@@ -65,31 +62,23 @@ namespace algorithm {
             v2 = { 1,1,0 };
             break;
         default:
-            break;
-            // assert(false && "Impossible case encountered"); TODO: enable assertion
+            assert(false && "Impossible case encountered");
         }
+
         const vec3 p1 = p0 - vec3(v1) + G3;
         const vec3 p2 = p0 - vec3(v2) + G3 * 2;
         const vec3 p3 = p0 - vec3(1., 1., 1.) + G3 * 3;
-
 
         const int ii = i & 255;
         const int jj = j & 255;
         const int kk = k & 255;
 
-
         int gi0 = (perm_x[ii] ^ perm_y[jj] ^ perm_z[kk]) % 12;
         int gi1 = (perm_x[ii + v1.x] ^ perm_y[jj + v1.y] ^ perm_z[kk + v1.z]) % 12;
         int gi2 = (perm_x[ii + v2.x] ^ perm_y[jj + v2.y] ^ perm_z[kk + v2.z]) % 12;
         int gi3 = (perm_x[ii + 1] ^ perm_y[jj + 1] ^ perm_z[kk + 1]) % 12;
-        // int gi0 = 0;
-        // int gi1 = 0;
-        // int gi2 = 0;
-        // int gi3 = 0;
 
-
-
-        double n0, n1, n2, n3; // Noise contributions from the four corners
+        double n0, n1, n2, n3;
 
         double t0 = 0.5 - glm::length2(p0);
 
@@ -117,7 +106,6 @@ namespace algorithm {
             n3 = t3 * t3 * glm::dot(grad3[gi3], p3);
         }
         return 32.0 * (n0 + n1 + n2 + n3);
-        // return index/8.;
     }
 
 
