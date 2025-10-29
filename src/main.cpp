@@ -331,7 +331,7 @@ int perlin_spheres() {
 
     render::TextureManager textures;
 
-    render::TextureID perlin_tex = textures.add(render::NoiseTexture{ .noise_gen = algorithm::Perlin(rng) });
+    render::TextureID perlin_tex = textures.add(render::NoiseTexture{ .noise_gen = algorithm::Perlin(rng), .scale = 4 });
 
     const Entity firstSphere = ecs.createEntity();
     ecs.addComponent(firstSphere, geom::Sphere{ .center{0., -1000., 0.}, .radius = 1000. });
