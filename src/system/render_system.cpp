@@ -10,7 +10,7 @@
 
 namespace render {
 
-	std::optional<HitRecord> RenderSystem::hit_sphere(const geom::Sphere& sphere, const Ray& r, geom::Interval ray_t) const {
+	std::optional<HitRecord> HitChecker::operator()(const geom::Sphere& sphere) const {
 		const vec3 current_center = sphere.center + sphere.direction * r.time;
 		const vec3 oc = current_center - r.origin;
 		const auto a = glm::length2(r.direction);
@@ -39,13 +39,42 @@ namespace render {
 		return HitRecord{ rec_t, point, outward_normal, r, uv };
 	}
 
+	std::optional<HitRecord> HitChecker::operator()(const geom::Quad& quad) const {
+		auto denom = glm::dot(quad.normal, r.direction);
+
+		// No hit if the ray is parallel to the plane.
+		if (std::fabs(denom) < 1e-8)
+			return std::nullopt;
+
+		// Return false if the hit point parameter t is outside the ray interval.
+		auto t = (quad.D - glm::dot(quad.normal, r.origin)) / denom;
+		if (!ray_t.contains(t))
+			return std::nullopt;
+
+		auto intersection = r.at(t);
+
+		vec3 planar_hitpt_vector = intersection - quad.Q;
+		auto alpha = glm::dot(quad.w, glm::cross(planar_hitpt_vector, quad.v));
+		auto beta = glm::dot(quad.w, glm::cross(quad.u, planar_hitpt_vector));
+
+		geom::Interval unit_interval{ 0, 1 };
+
+		if (!unit_interval.contains(alpha) || !unit_interval.contains(beta))
+			return std::nullopt;
+
+		return HitRecord{ t, intersection, quad.normal, r, {alpha,beta} };
+	}
+
 	std::optional<HitRecord> RenderSystem::hit(const ECS& ecs, const geom::BVH& bvh, const Ray& r, geom::Interval ray_t) const {
 		auto candidates = bvh.intersect(r, ray_t);
 		std::optional<HitRecord> closest_hit;
 		auto closest_so_far = ray_t.max;
 		for (const auto e : candidates)
 		{
-			const auto hit = hit_sphere(ecs.getComponent<geom::Sphere>(e), r, geom::Interval(ray_t.min, closest_so_far));
+			auto hit = std::visit(
+				HitChecker{ r, geom::Interval(ray_t.min, closest_so_far) },
+				ecs.getComponent<geom::Primitive>(e).data
+			);
 			if (hit.has_value() && hit->t < closest_so_far) {
 				closest_hit = hit;
 				closest_hit->mat = ecs.getComponent<render::Material>(e);

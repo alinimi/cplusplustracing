@@ -8,6 +8,19 @@ namespace geom {
     // for something? move AABB functionality to AABB
     // using AABB = std::array<Interval, 3>;
     struct AABB {
+        constexpr AABB() {}
+
+        constexpr AABB(Interval x_range, Interval y_range, Interval z_range) :
+            x(x_range),
+            y(y_range),
+            z(z_range)
+        {
+            double delta = 0.0001;
+            if (x.size() < delta) x = x.expand(delta);
+            if (y.size() < delta) y = y.expand(delta);
+            if (z.size() < delta) z = z.expand(delta);
+        }
+
         Interval operator [](int dim) const {
             switch (dim) {
             case 0:
@@ -29,16 +42,20 @@ namespace geom {
                 return y.size() > z.size() ? 1 : 2;
         }
 
-        Interval x;
-        Interval y;
-        Interval z;
+        Interval x = Interval::empty;
+        Interval y = Interval::empty;
+        Interval z = Interval::empty;
     };
 
     struct Bounds {
         constexpr Bounds() {}
         constexpr Bounds(AABB wb) : world_bounds(wb) {}
         constexpr Bounds(const vec3& minp, const vec3& maxp) :
-            world_bounds({ Interval(minp[0],maxp[0]),Interval(minp[1],maxp[1]),Interval(minp[2],maxp[2]) })
+            world_bounds({
+                minp[0] < maxp[0] ? Interval(minp[0],maxp[0]) : Interval(maxp[0],minp[0]),
+                minp[1] < maxp[1] ? Interval(minp[1],maxp[1]) : Interval(maxp[1],minp[1]),
+                minp[2] < maxp[2] ? Interval(minp[2],maxp[2]) : Interval(maxp[2],minp[2])
+                })
         {
         }
         constexpr Bounds(const Bounds& b1, const Bounds& b2)

@@ -16,12 +16,17 @@ using namespace indicators;
 
 
 namespace render {
-    using RenderView = View<geom::Sphere, render::Material>;
-    using RenderBVHView = View<geom::Sphere, render::Material, geom::Bounds>;
+
+    struct HitChecker {
+        std::optional<HitRecord> operator()(const geom::Quad& quad) const;
+        std::optional<HitRecord> operator()(const geom::Sphere& sphere) const;
+
+        const Ray& r;
+        const geom::Interval& ray_t;
+    };
 
     class RenderSystem :public System {
     public:
-        std::optional<HitRecord> hit_sphere(const geom::Sphere& sphere, const Ray& r, geom::Interval ray_t) const;
         std::optional<HitRecord> hit(const ECS& ecs, const geom::BVH& bvh, const Ray& r, geom::Interval ray_t) const;
         std::optional<Ray> scatter_lambertian(const render::TextureManager& textures,
             const Material& mat, const Ray& r, const HitRecord& rec, RNG& rng) const;
@@ -52,4 +57,4 @@ namespace render {
     };
 
 }
- // RENDER_SYSTEM_H
+// RENDER_SYSTEM_H

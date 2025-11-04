@@ -20,7 +20,7 @@ public:
         m_sparse.fill(INVALID);
     }
 
-    bool hasComponent(Entity entity) const{
+    bool hasComponent(Entity entity) const {
         return m_sparse[entity] != INVALID;
     }
 
@@ -52,7 +52,7 @@ public:
         return m_componentArray[m_sparse[entity]];
     }
 
-    const T& getData(Entity entity) const{
+    const T& getData(Entity entity) const {
         assert(hasComponent(entity) && "Component not found for entity.");
         return m_componentArray[m_sparse[entity]];
     }
@@ -67,8 +67,8 @@ public:
         return m_size;
     }
 
-    const auto dense(){
-        return std::views::take(m_dense,m_size);
+    const auto dense() {
+        return std::views::take(m_dense, m_size);
     }
 
 private:
@@ -106,7 +106,7 @@ public:
     }
 
     template <typename T>
-    const T& getComponent(Entity entity) const{
+    const T& getComponent(Entity entity) const {
         assert(isRegistered<T>() && "Component not registered.");
         return getComponentArray<T>().getData(entity);
     }
@@ -134,7 +134,7 @@ public:
     }
 
     template <typename T>
-    const ComponentArray<T>& getComponentArray() const{
+    const ComponentArray<T>& getComponentArray() const {
         assert(isRegistered<T>() && "Component not registered.");
         return *(static_cast<const ComponentArray<T>*>(m_componentArrays[getComponentType<T>()].get()));
     }

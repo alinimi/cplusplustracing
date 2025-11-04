@@ -46,6 +46,7 @@ namespace geom {
     private:
         bool hit_bounds(const AABB& box, const render::Ray& r, Interval ray_t) const {
             for (int dim = 0; dim < 3; ++dim) {
+                if (box[dim].size() < 0) return false;
                 const double t0 = (box[dim].min - r.origin[dim]) / r.direction[dim];
                 const double t1 = (box[dim].max - r.origin[dim]) / r.direction[dim];
                 if (t0 < t1) {

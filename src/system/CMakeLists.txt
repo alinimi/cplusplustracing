@@ -1,1 +1,1 @@
-target_sources(${PROJECT_NAME} PRIVATE render_system.cpp)
+target_sources(${PROJECT_NAME} PRIVATE bounds_update_system.cpp render_system.cpp)

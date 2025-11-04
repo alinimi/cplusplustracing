@@ -68,4 +68,4 @@ private:
     SystemManager m_systemManager; // Manages systems
 };
 
- // ECS_H
+// ECS_H
