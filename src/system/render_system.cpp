@@ -180,7 +180,7 @@ namespace render {
 							const vec3 direction = closest_hit->normal + geom::random_unit_vector(thread_rng);
 							if (closest_hit->mat.is_emissive) {
 								const color color_from_emission = textures.sample(
-									closest_hit->mat.emissive,
+									closest_hit->mat.albedo,
 									closest_hit->uv,
 									closest_hit->p
 								);

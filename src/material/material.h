@@ -11,7 +11,6 @@ namespace render {
     double fuzz = 0.;
     double refraction_index = 1.;
     bool is_emissive = false;
-    TextureID emissive;
   };
 
 }

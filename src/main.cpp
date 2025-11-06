@@ -111,7 +111,8 @@ int bouncing_spheres() {
         .image_width = 1200,
         .lookfrom{ 13., 2., 3. },
         .lookat{ 0., 0., 0. },
-        .defocus_angle = .6
+        .defocus_angle = .6,
+        .background_color{0.70, 0.80, 1.00}
         });
 
     // TODO: implement view cache invalidation, probably via registration in the ecs
@@ -191,6 +192,7 @@ int checkered_spheres() {
         .max_depth = 50,
         .lookfrom{ 13., 2., 3. },
         .lookat{ 0., 0., 0. },
+        .background_color{0.70, 0.80, 1.00}
         });
 
     // TODO: implement view cache invalidation, probably via registration in the ecs
@@ -265,6 +267,7 @@ int earth() {
         .max_depth = 50,
         .lookfrom{ 0., 0., 12. },
         .lookat{ 0., 0., 0. },
+        .background_color{0.70, 0.80, 1.00}
         });
 
     // TODO: implement view cache invalidation, probably via registration in the ecs
@@ -342,6 +345,7 @@ int perlin_spheres() {
         .max_depth = 50,
         .lookfrom{ 13., 2., 3. },
         .lookat{ 0., 0., 0. },
+        .background_color{0.70, 0.80, 1.00}
         });
 
     // TODO: implement view cache invalidation, probably via registration in the ecs
@@ -438,7 +442,8 @@ int quads() {
         .max_depth = 50,
         .lookfrom{ 0,0,9},
         .lookat{ 0., 0., 0. },
-        .vfov{80}
+        .vfov{80},
+        .background_color{0.70, 0.80, 1.00}
         });
 
     // TODO: implement view cache invalidation, probably via registration in the ecs
@@ -511,12 +516,12 @@ int simple_light() {
 
     const Entity light = ecs.createEntity();
     ecs.addComponent(light, geom::Primitive{ geom::makeQuad({3.,1.,-2.},{2.,0.,0.},{0.,2.,0.}) });
-    ecs.addComponent(light, render::Material{ .is_emissive = true, .emissive = emissive });
+    ecs.addComponent(light, render::Material{ .albedo = emissive,  .is_emissive = true });
     ecs.addComponent(light, geom::Bounds{});
 
     const Entity lightSphere = ecs.createEntity();
     ecs.addComponent(lightSphere, geom::Primitive{ geom::Sphere{.center{0., 7., 0.}, .radius = 2. } });
-    ecs.addComponent(lightSphere, render::Material{ .is_emissive = true, .emissive = emissive });
+    ecs.addComponent(lightSphere, render::Material{ .albedo = emissive, .is_emissive = true });
     ecs.addComponent(lightSphere, geom::Bounds{});
 
     const int channels = 3; // RGB
@@ -568,9 +573,128 @@ int simple_light() {
     return 0;
 }
 
+int cornell_box() {
+    ECS ecs;
+
+    RNG rng = RNG(3);
+
+    ecs.registerComponent<geom::Primitive>();
+    ecs.registerComponent<render::Material>();
+    ecs.registerComponent<geom::Bounds>();
+
+    auto& renderSystem = ecs.registerSystem<render::RenderSystem>();
+    auto& boundsSystem = ecs.registerSystem<geom::BoundsUpdateSystem >();
+    auto& bvhSystem = ecs.registerSystem<geom::BVHSystem>();
+    EntityManager entityManager;
+
+    render::TextureManager textures;
+
+    // auto red = make_shared<lambertian>(color(.65, .05, .05));
+    // auto white = make_shared<lambertian>(color(.73, .73, .73));
+    // auto green = make_shared<lambertian>(color(.12, .45, .15));
+    // auto light = make_shared<diffuse_light>(color(15, 15, 15));
+
+    // world.add(make_shared<quad>(point3(555, 0, 0), vec3(0, 555, 0), vec3(0, 0, 555), green));
+    // world.add(make_shared<quad>(point3(0, 0, 0), vec3(0, 555, 0), vec3(0, 0, 555), red));
+    // world.add(make_shared<quad>(point3(343, 554, 332), vec3(-130, 0, 0), vec3(0, 0, -105), light));
+
+
+    render::TextureID red = textures.add(render::SolidTexture{ .albedo{.65, .05, .05} });
+    render::TextureID white = textures.add(render::SolidTexture{ .albedo{.73, .73, .73} });
+    render::TextureID green = textures.add(render::SolidTexture{ .albedo{.12, .45, .15} });
+    render::TextureID light = textures.add(render::SolidTexture{ .albedo{15., 15., 15.} });
+
+    const Entity quad1 = ecs.createEntity();
+    ecs.addComponent(quad1, geom::Primitive{ geom::makeQuad({555, 0, 0},{0, 555, 0},{0, 0, 555}) });
+    ecs.addComponent(quad1, render::Material{ .albedo = green });
+    ecs.addComponent(quad1, geom::Bounds{});
+
+    const Entity quad2 = ecs.createEntity();
+    ecs.addComponent(quad2, geom::Primitive{ geom::makeQuad({0, 0, 0},{0, 555, 0},{0, 0, 555}) });
+    ecs.addComponent(quad2, render::Material{ .albedo = red });
+    ecs.addComponent(quad2, geom::Bounds{});
+
+    const Entity quad3 = ecs.createEntity();
+    ecs.addComponent(quad3, geom::Primitive{ geom::makeQuad({343, 554, 332},{-130, 0, 0},{0, 0, -105}) });
+    ecs.addComponent(quad3, render::Material{ .albedo = light, .is_emissive = true });
+    ecs.addComponent(quad3, geom::Bounds{});
+
+
+    // world.add(make_shared<quad>(point3(0, 0, 0), vec3(555, 0, 0), vec3(0, 0, 555), white));
+// world.add(make_shared<quad>(point3(555, 555, 555), vec3(-555, 0, 0), vec3(0, 0, -555), white));
+// world.add(make_shared<quad>(point3(0, 0, 555), vec3(555, 0, 0), vec3(0, 555, 0), white));
+
+
+    const Entity quad4 = ecs.createEntity();
+    ecs.addComponent(quad4, geom::Primitive{ geom::makeQuad({0, 0, 0},{555, 0, 0},{0, 0, 555}) });
+    ecs.addComponent(quad4, render::Material{ .albedo = white });
+    ecs.addComponent(quad4, geom::Bounds{});
+
+
+    const Entity quad5 = ecs.createEntity();
+    ecs.addComponent(quad5, geom::Primitive{ geom::makeQuad({555, 555, 555},{-555, 0, 0},{0, 0, -555}) });
+    ecs.addComponent(quad5, render::Material{ .albedo = white });
+    ecs.addComponent(quad5, geom::Bounds{});
+
+
+    const Entity quad6 = ecs.createEntity();
+    ecs.addComponent(quad6, geom::Primitive{ geom::makeQuad({0, 0, 555},{555, 0, 0},{0, 555, 0}) });
+    ecs.addComponent(quad6, render::Material{ .albedo = white });
+    ecs.addComponent(quad6, geom::Bounds{});
+
+    const int channels = 3; // RGB
+
+    render::Camera cam({
+        .image_width = 600,
+        .samples_per_pixel = 200,
+        .max_depth = 50,
+        .lookfrom{278, 278, -800},
+        .lookat{ 278, 278, 0 },
+        .aspect_ratio = 1.,
+        .vfov{40}
+        });
+
+    // TODO: implement view cache invalidation, probably via registration in the ecs
+    View<geom::Primitive, geom::Bounds> bounds_view{
+            ecs.getComponentArray<geom::Primitive>(),
+            ecs.getComponentArray<geom::Bounds>()
+    };
+
+    View<geom::Bounds> bvh_view{
+            ecs.getComponentArray<geom::Bounds>()
+    };
+
+    boundsSystem.update_bounds(bounds_view);
+    auto bvh = bvhSystem.build(bvh_view, rng);
+
+    auto t1 = std::chrono::high_resolution_clock::now();
+    const auto image = renderSystem.render_ecs(
+        ecs,
+        bvh,
+        textures,
+        cam,
+        rng
+    );
+    auto t2 = std::chrono::high_resolution_clock::now();
+    auto sec = std::chrono::duration_cast<std::chrono::seconds>(t2 - t1);
+    auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(t2 - t1);
+
+    std::clog << "render took " << sec.count() << "s " << (ms - sec).count() << "ms" << std::endl;
+    std::clog << "Image data created successfully!" << std::endl;
+
+    if (stbi_write_hdr("../../dummy.hdr", cam.width, cam.height, channels, image.data())) {
+        std::clog << "Saved dummy.hdr successfully!" << std::endl;
+    }
+    else {
+        std::cerr << "Failed to save dummy.hdr!" << std::endl;
+        return 1;
+    }
+    return 0;
+}
+
 
 int main() {
-    switch (6) {
+    switch (7) {
     case 1: return bouncing_spheres();
     case 2: return checkered_spheres();
     case 3: return earth();
