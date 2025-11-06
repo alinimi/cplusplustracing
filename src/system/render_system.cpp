@@ -93,7 +93,7 @@ namespace render {
 		return r.scattered(
 			geom::offset(rec.p, scatter_direction, 1e-3),
 			scatter_direction,
-			r.attenuation * textures.sample(mat.texture, rec.uv, rec.p)
+			r.attenuation * textures.sample(mat.albedo, rec.uv, rec.p)
 		);
 	}
 
@@ -104,7 +104,7 @@ namespace render {
 		if (glm::dot(reflected, rec.normal) < 0) {
 			return {};
 		}
-		return r.scattered(geom::offset(rec.p, reflected, 1e-3), reflected, r.attenuation * textures.sample(mat.texture, rec.uv, rec.p));
+		return r.scattered(geom::offset(rec.p, reflected, 1e-3), reflected, r.attenuation * textures.sample(mat.albedo, rec.uv, rec.p));
 	}
 
 	std::optional<Ray> RenderSystem::scatter_dielectric(const Material& mat, const Ray& r,
@@ -129,6 +129,21 @@ namespace render {
 		const Ray& r, const HitRecord& rec, RNG& rng) const {
 		const double t = rng.random_double();
 		const double s = rng.random_double();
+
+		// if (!world.hit(r, interval(0.001, infinity), rec))
+		//     return background;
+
+		// ray scattered;
+		// color attenuation;
+		// 
+
+		// if (!rec.mat->scatter(r, rec, attenuation, scattered))
+		//     return color_from_emission;
+
+		// color color_from_scatter = attenuation * ray_color(scattered, depth-1, world);
+
+		// return color_from_emission + color_from_scatter;
+
 		if (t > rec.mat.metallic) {
 			if (s > rec.mat.dielectric) {
 				return scatter_lambertian(textures, rec.mat, r, rec, rng);
@@ -136,35 +151,6 @@ namespace render {
 			return scatter_dielectric(rec.mat, r, rec, rng);
 		}
 		return scatter_metallic(textures, rec.mat, r, rec, rng);
-	}
-
-	void RenderSystem::render_pixel(const ECS& ecs, const geom::BVH& bvh, const render::TextureManager& textures,
-		const Camera& cam, int x, int y, std::vector<color>& pixel_colors, RNG& rng) const {
-		for (int sample = 0; sample < cam.samples_per_pixel; ++sample) {
-			Ray r = cam.get_ray(x, y, rng);
-			while (true) {
-				if (r.depth < 0) {
-					break;
-				}
-				const std::optional<HitRecord> closest_hit = hit(ecs, bvh, r, geom::Interval(0, infinity));
-				if (closest_hit.has_value()) {
-					const vec3 direction = closest_hit->normal + geom::random_unit_vector(rng);
-					const auto new_ray = scatter(ecs, textures, r, closest_hit.value(), rng);
-					if (new_ray.has_value()) {
-						r = new_ray.value();
-					}
-					else {
-						break;
-					}
-				}
-				else {
-					auto a = 0.5 * (glm::normalize(r.direction).y + 1.0);
-					const color background_color = (1.0 - a) * color(1.0, 1.0, 1.0) + a * color(0.5, 0.7, 1.0);
-					pixel_colors[r.index] += background_color * r.attenuation;
-					break;
-				}
-			}
-		}
 	}
 
 
@@ -183,6 +169,8 @@ namespace render {
 			for (int i = i0; i < i1; ++i) {
 				for (int sample = 0; sample < cam.samples_per_pixel; ++sample) {
 					Ray r = cam.get_ray(i, j, thread_rng);
+
+					color ray_color{ .0,.0,.0 };
 					while (true) {
 						if (r.depth < 0) {
 							break;
@@ -190,6 +178,15 @@ namespace render {
 						const std::optional<HitRecord> closest_hit = hit(ecs, bvh, r, geom::Interval(0, infinity));
 						if (closest_hit.has_value()) {
 							const vec3 direction = closest_hit->normal + geom::random_unit_vector(thread_rng);
+							if (closest_hit->mat.is_emissive) {
+								const color color_from_emission = textures.sample(
+									closest_hit->mat.emissive,
+									closest_hit->uv,
+									closest_hit->p
+								);
+								pixel_colors[r.index] += color_from_emission * r.attenuation;
+								break;
+							}
 							const auto new_ray = scatter(ecs, textures, r, closest_hit.value(), thread_rng);
 							if (new_ray.has_value()) {
 								r = new_ray.value();
@@ -199,9 +196,7 @@ namespace render {
 							}
 						}
 						else {
-							auto a = 0.5 * (glm::normalize(r.direction).y + 1.0);
-							const color background_color = (1.0 - a) * color(1.0, 1.0, 1.0) + a * color(0.5, 0.7, 1.0);
-							pixel_colors[r.index] += background_color * r.attenuation;
+							pixel_colors[r.index] += cam.background_color * r.attenuation;
 							break;
 						}
 					}

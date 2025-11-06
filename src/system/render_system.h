@@ -35,8 +35,6 @@ namespace render {
         std::optional<Ray> scatter_dielectric(const Material& mat, const Ray& r, const HitRecord& rec, RNG& rng) const;
         std::optional<Ray> scatter(const ECS& ecs, const render::TextureManager& textures,
             const Ray& r, const HitRecord& rec, RNG& rng) const;
-        void render_pixel(const ECS& ecs, const geom::BVH& bvh, const render::TextureManager& textures,
-            const Camera& cam, int x, int y, std::vector<color>& pixel_colors, RNG& rng) const;
         void render_tile(
             int i0, int i1, int j0, int j1,
             const ECS& ecs,

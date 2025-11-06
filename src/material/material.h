@@ -5,11 +5,13 @@
 
 namespace render {
   struct Material {
-    TextureID texture;
+    TextureID albedo;
     double metallic;
     double dielectric;
     double fuzz = 0.;
     double refraction_index = 1.;
+    bool is_emissive = false;
+    TextureID emissive;
   };
 
 }

@@ -16,6 +16,7 @@ namespace render {
         const double vfov = 20.;
         const double defocus_angle = 0.;
         const double focus_dist = 10.;
+        const color background_color{ .0,.0,.0 };
     };
 
     struct Camera {
@@ -30,7 +31,8 @@ namespace render {
             v(glm::cross(w, u)),
             defocus_angle(params.defocus_angle),
             samples_per_pixel(params.samples_per_pixel),
-            max_depth(params.max_depth)
+            max_depth(params.max_depth),
+            background_color(params.background_color)
         {
             const auto theta = geom::degrees_to_radians(params.vfov);
             const auto h = std::tan(theta / 2);
@@ -82,8 +84,9 @@ namespace render {
         vec3 pixel_delta_v; // Delta vector down the vertical viewport edge
         double defocus_angle;
         vec3 defocus_disk_u, defocus_disk_v;
+        color background_color;
     };
 
 
 }
- // CAMERA_H
+// CAMERA_H
