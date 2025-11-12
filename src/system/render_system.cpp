@@ -5,7 +5,9 @@
 #include <ecs/entity.h>
 #include <system/render_system.h>
 #include <render/camera.h>
+#include <geometry/geometry.h>
 #include <geometry/interval.h>
+#include <geometry/transform.h>
 #include <material/material.h>
 
 namespace render {
@@ -65,17 +67,33 @@ namespace render {
 		return HitRecord{ t, intersection, quad.normal, r, {alpha,beta} };
 	}
 
+	std::optional<HitRecord> HitChecker::operator()(const geom::Cube& cube) const {
+		auto closest_so_far = ray_t.max;
+		std::optional<HitRecord> closest_hit;
+		for (const auto& quad : cube.sides) {
+			auto hit = HitChecker{ r, geom::Interval(ray_t.min, closest_so_far) }(quad);
+			if (hit.has_value() && hit->t < closest_so_far) {
+				closest_hit = hit;
+				closest_so_far = hit->t;
+			}
+		}
+		return closest_hit;
+	}
+
+
 	std::optional<HitRecord> RenderSystem::hit(const ECS& ecs, const geom::BVH& bvh, const Ray& r, geom::Interval ray_t) const {
 		auto candidates = bvh.intersect(r, ray_t);
 		std::optional<HitRecord> closest_hit;
 		auto closest_so_far = ray_t.max;
 		for (const auto e : candidates)
 		{
+			auto transform = ecs.getComponent<geom::Transform>(e);
 			auto hit = std::visit(
-				HitChecker{ r, geom::Interval(ray_t.min, closest_so_far) },
+				HitChecker{ r.transformed(transform.wto), geom::Interval(ray_t.min, closest_so_far) },
 				ecs.getComponent<geom::Primitive>(e).data
 			);
 			if (hit.has_value() && hit->t < closest_so_far) {
+				hit->p = geom::transform_as_point(transform.otw,hit->p);
 				closest_hit = hit;
 				closest_hit->mat = ecs.getComponent<render::Material>(e);
 				closest_so_far = hit->t;
@@ -129,20 +147,6 @@ namespace render {
 		const Ray& r, const HitRecord& rec, RNG& rng) const {
 		const double t = rng.random_double();
 		const double s = rng.random_double();
-
-		// if (!world.hit(r, interval(0.001, infinity), rec))
-		//     return background;
-
-		// ray scattered;
-		// color attenuation;
-		// 
-
-		// if (!rec.mat->scatter(r, rec, attenuation, scattered))
-		//     return color_from_emission;
-
-		// color color_from_scatter = attenuation * ray_color(scattered, depth-1, world);
-
-		// return color_from_emission + color_from_scatter;
 
 		if (t > rec.mat.metallic) {
 			if (s > rec.mat.dielectric) {

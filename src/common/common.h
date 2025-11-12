@@ -15,6 +15,8 @@ using color = glm::dvec3;
 using vec3 = glm::dvec3;
 using vec2 = glm::dvec2;
 using ivec3 = glm::ivec3;
+using vec4 = glm::dvec4;
+using mat4 = glm::dmat4x4;
 
 constexpr double infinity = std::numeric_limits<double>::infinity();
 

@@ -32,6 +32,7 @@ int bouncing_spheres() {
     ecs.registerComponent<geom::Primitive>();
     ecs.registerComponent<render::Material>();
     ecs.registerComponent<geom::Bounds>();
+    ecs.registerComponent<geom::Transform>();
 
     auto& renderSystem = ecs.registerSystem<render::RenderSystem>();
     auto& boundsSystem = ecs.registerSystem<geom::BoundsUpdateSystem>();
@@ -47,11 +48,13 @@ int bouncing_spheres() {
     ecs.addComponent(firstSphere, geom::Primitive{ geom::Sphere{.center{0., 1., 0.}, .radius = 1. } });
     ecs.addComponent(firstSphere, render::Material{ .dielectric = 1., .refraction_index = 1.5 });
     ecs.addComponent(firstSphere, geom::Bounds{});
+    ecs.addComponent(firstSphere, geom::makeTransform({0.,0.,0.},0.,0.,0.));
 
     const Entity secondSphere = ecs.createEntity();
     ecs.addComponent(secondSphere, geom::Primitive{ geom::Sphere{.center{-4., 1., 0.}, .radius = 1. } });
     ecs.addComponent(secondSphere, render::Material{ .albedo = textures.add(render::SolidTexture({0.4, 0.2, 0.1})) });
     ecs.addComponent(secondSphere, geom::Bounds{});
+    ecs.addComponent(secondSphere, geom::makeTransform({0.,0.,0.},0.,0.,0.));
 
     const Entity thirdSphere = ecs.createEntity();
     ecs.addComponent(thirdSphere, geom::Primitive{ geom::Sphere{.center{4., 1., 0.}, .radius = 1. } });
@@ -60,11 +63,13 @@ int bouncing_spheres() {
         .metallic = 1.
         });
     ecs.addComponent(thirdSphere, geom::Bounds{});
+    ecs.addComponent(thirdSphere, geom::makeTransform({0.,0.,0.},0.,0.,0.));
 
     const Entity ground = ecs.createEntity();
     ecs.addComponent(ground, geom::Primitive{ geom::Sphere{.center{0., -1000., 0.}, .radius = 1000. } });
     ecs.addComponent(ground, render::Material{ .albedo = checkered });
     ecs.addComponent(ground, geom::Bounds{});
+    ecs.addComponent(ground, geom::makeTransform({0.,0.,0.},0.,0.,0.));
 
     for (int a = -11; a < 11; a++) {
         for (int b = -11; b < 11; b++) {
@@ -82,6 +87,7 @@ int bouncing_spheres() {
                     ecs.addComponent(sphere, geom::Primitive{ geom::Sphere{.center = center, .radius = 0.2 , .direction = direction } });
                     ecs.addComponent(sphere, render::Material{ .albedo = textures.add(render::SolidTexture(albedo)) });
                     ecs.addComponent(sphere, geom::Bounds{});
+                    ecs.addComponent(sphere, geom::makeTransform({0.,0.,0.},0.,0.,0.));
                 }
                 else if (choose_mat < 0.95) {
                     // metal
@@ -94,12 +100,14 @@ int bouncing_spheres() {
                         .fuzz = fuzz
                         });
                     ecs.addComponent(sphere, geom::Bounds{});
+                    ecs.addComponent(sphere, geom::makeTransform({0.,0.,0.},0.,0.,0.));
                 }
                 else {
                     // glass
                     ecs.addComponent(sphere, geom::Primitive{ geom::Sphere{.center = center, .radius = 0.2 } });
                     ecs.addComponent(sphere, render::Material{ .dielectric = 1., .refraction_index = 1.5 });
                     ecs.addComponent(sphere, geom::Bounds{});
+                    ecs.addComponent(sphere, geom::makeTransform({0.,0.,0.},0.,0.,0.));
                 }
             }
         }
@@ -116,8 +124,9 @@ int bouncing_spheres() {
         });
 
     // TODO: implement view cache invalidation, probably via registration in the ecs
-    View<geom::Primitive, geom::Bounds> bounds_view{
+    View<geom::Primitive, geom::Transform, geom::Bounds> bounds_view{
             ecs.getComponentArray<geom::Primitive>(),
+            ecs.getComponentArray<geom::Transform>(),
             ecs.getComponentArray<geom::Bounds>()
     };
     View<geom::Bounds> bvh_view{
@@ -162,6 +171,7 @@ int checkered_spheres() {
     ecs.registerComponent<geom::Primitive>();
     ecs.registerComponent<render::Material>();
     ecs.registerComponent<geom::Bounds>();
+    ecs.registerComponent<geom::Transform>();
 
     auto& renderSystem = ecs.registerSystem<render::RenderSystem>();
     auto& boundsSystem = ecs.registerSystem<geom::BoundsUpdateSystem>();
@@ -177,11 +187,13 @@ int checkered_spheres() {
     ecs.addComponent(firstSphere, geom::Primitive{ geom::Sphere{.center{0., -10., 0.}, .radius = 10. } });
     ecs.addComponent(firstSphere, render::Material{ .albedo = checkered });
     ecs.addComponent(firstSphere, geom::Bounds{});
+    ecs.addComponent(firstSphere, geom::makeTransform({0.,0.,0.},0.,0.,0.));
 
     const Entity secondSphere = ecs.createEntity();
     ecs.addComponent(secondSphere, geom::Primitive{ geom::Sphere{.center{0., 10., 0.}, .radius = 10. } });
     ecs.addComponent(secondSphere, render::Material{ .albedo = checkered });
     ecs.addComponent(secondSphere, geom::Bounds{});
+    ecs.addComponent(secondSphere, geom::makeTransform({0.,0.,0.},0.,0.,0.));
 
 
     const int channels = 3; // RGB
@@ -196,8 +208,9 @@ int checkered_spheres() {
         });
 
     // TODO: implement view cache invalidation, probably via registration in the ecs
-    View<geom::Primitive, geom::Bounds> bounds_view{
+    View<geom::Primitive, geom::Transform, geom::Bounds> bounds_view{
             ecs.getComponentArray<geom::Primitive>(),
+            ecs.getComponentArray<geom::Transform>(),
             ecs.getComponentArray<geom::Bounds>()
     };
     View<geom::Bounds> bvh_view{
@@ -240,6 +253,7 @@ int earth() {
     ecs.registerComponent<geom::Primitive>();
     ecs.registerComponent<render::Material>();
     ecs.registerComponent<geom::Bounds>();
+    ecs.registerComponent<geom::Transform>();
 
     auto& renderSystem = ecs.registerSystem<render::RenderSystem>();
     auto& boundsSystem = ecs.registerSystem<geom::BoundsUpdateSystem>();
@@ -258,6 +272,7 @@ int earth() {
     ecs.addComponent(firstSphere, geom::Primitive{ geom::Sphere{.center{0., 0., 0.}, .radius = 2. } });
     ecs.addComponent(firstSphere, render::Material{ .albedo = earth_tex });
     ecs.addComponent(firstSphere, geom::Bounds{});
+    ecs.addComponent(firstSphere, geom::makeTransform({0.,0.,0.},0.,0.,0.));
 
     const int channels = 3; // RGB
 
@@ -271,8 +286,9 @@ int earth() {
         });
 
     // TODO: implement view cache invalidation, probably via registration in the ecs
-    View<geom::Primitive, geom::Bounds> bounds_view{
+    View<geom::Primitive, geom::Transform, geom::Bounds> bounds_view{
             ecs.getComponentArray<geom::Primitive>(),
+            ecs.getComponentArray<geom::Transform>(),
             ecs.getComponentArray<geom::Bounds>()
     };
     View<geom::Bounds> bvh_view{
@@ -317,6 +333,7 @@ int perlin_spheres() {
     ecs.registerComponent<geom::Primitive>();
     ecs.registerComponent<render::Material>();
     ecs.registerComponent<geom::Bounds>();
+    ecs.registerComponent<geom::Transform>();
 
     auto& renderSystem = ecs.registerSystem<render::RenderSystem>();
     auto& boundsSystem = ecs.registerSystem<geom::BoundsUpdateSystem>();
@@ -331,11 +348,13 @@ int perlin_spheres() {
     ecs.addComponent(firstSphere, geom::Primitive{ geom::Sphere{.center{0., -1000., 0.}, .radius = 1000. } });
     ecs.addComponent(firstSphere, render::Material{ .albedo = perlin_tex });
     ecs.addComponent(firstSphere, geom::Bounds{});
+    ecs.addComponent(firstSphere, geom::makeTransform({0.,0.,0.},0.,0.,0.));
 
     const Entity secondSphere = ecs.createEntity();
     ecs.addComponent(secondSphere, geom::Primitive{ geom::Sphere{.center{0., 2., 0.}, .radius = 2. } });
     ecs.addComponent(secondSphere, render::Material{ .albedo = perlin_tex });
     ecs.addComponent(secondSphere, geom::Bounds{});
+    ecs.addComponent(secondSphere, geom::makeTransform({0.,0.,0.},0.,0.,0.));
 
     const int channels = 3; // RGB
 
@@ -349,8 +368,9 @@ int perlin_spheres() {
         });
 
     // TODO: implement view cache invalidation, probably via registration in the ecs
-    View<geom::Primitive, geom::Bounds> bounds_view{
+    View<geom::Primitive, geom::Transform, geom::Bounds> bounds_view{
             ecs.getComponentArray<geom::Primitive>(),
+            ecs.getComponentArray<geom::Transform>(),
             ecs.getComponentArray<geom::Bounds>()
     };
 
@@ -395,6 +415,7 @@ int quads() {
     ecs.registerComponent<geom::Primitive>();
     ecs.registerComponent<render::Material>();
     ecs.registerComponent<geom::Bounds>();
+    ecs.registerComponent<geom::Transform>();
 
     auto& renderSystem = ecs.registerSystem<render::RenderSystem>();
     auto& boundsSystem = ecs.registerSystem<geom::BoundsUpdateSystem >();
@@ -413,26 +434,31 @@ int quads() {
     ecs.addComponent(left_red, geom::Primitive{ geom::makeQuad({-3,-2, 5}, {0, 0,-4}, {0, 4, 0}) });
     ecs.addComponent(left_red, render::Material{ .albedo = red });
     ecs.addComponent(left_red, geom::Bounds{});
+    ecs.addComponent(left_red, geom::makeTransform({0.,0.,0.},0.,0.,0.));
 
     const Entity back_green = ecs.createEntity();
     ecs.addComponent(back_green, geom::Primitive{ geom::makeQuad({-2,-2, 0}, {4, 0, 0}, {0, 4, 0}) });
     ecs.addComponent(back_green, render::Material{ .albedo = green });
     ecs.addComponent(back_green, geom::Bounds{});
+    ecs.addComponent(back_green, geom::makeTransform({0.,0.,0.},0.,0.,0.));
 
     const Entity right_blue = ecs.createEntity();
     ecs.addComponent(right_blue, geom::Primitive{ geom::makeQuad({3,-2, 1}, {0, 0, 4}, {0, 4, 0}) });
     ecs.addComponent(right_blue, render::Material{ .albedo = blue });
     ecs.addComponent(right_blue, geom::Bounds{});
+    ecs.addComponent(right_blue, geom::makeTransform({0.,0.,0.},0.,0.,0.));
 
     const Entity upper_orange = ecs.createEntity();
     ecs.addComponent(upper_orange, geom::Primitive{ geom::makeQuad({-2,3, 1}, {4, 0, 0}, {0, 0, 4}) });
     ecs.addComponent(upper_orange, render::Material{ .albedo = orange });
     ecs.addComponent(upper_orange, geom::Bounds{});
+    ecs.addComponent(upper_orange, geom::makeTransform({0.,0.,0.},0.,0.,0.));
 
     const Entity lower_teal = ecs.createEntity();
     ecs.addComponent(lower_teal, geom::Primitive{ geom::makeQuad({-2,-3, 5}, {4, 0, 0},{0, 0, -4}) });
     ecs.addComponent(lower_teal, render::Material{ .albedo = teal });
     ecs.addComponent(lower_teal, geom::Bounds{});
+    ecs.addComponent(lower_teal, geom::makeTransform({0.,0.,0.},0.,0.,0.));
 
     const int channels = 3; // RGB
 
@@ -447,8 +473,9 @@ int quads() {
         });
 
     // TODO: implement view cache invalidation, probably via registration in the ecs
-    View<geom::Primitive, geom::Bounds> bounds_view{
+    View<geom::Primitive, geom::Transform, geom::Bounds> bounds_view{
             ecs.getComponentArray<geom::Primitive>(),
+            ecs.getComponentArray<geom::Transform>(),
             ecs.getComponentArray<geom::Bounds>()
     };
 
@@ -493,6 +520,7 @@ int simple_light() {
     ecs.registerComponent<geom::Primitive>();
     ecs.registerComponent<render::Material>();
     ecs.registerComponent<geom::Bounds>();
+    ecs.registerComponent<geom::Transform>();
 
     auto& renderSystem = ecs.registerSystem<render::RenderSystem>();
     auto& boundsSystem = ecs.registerSystem<geom::BoundsUpdateSystem >();
@@ -508,21 +536,25 @@ int simple_light() {
     ecs.addComponent(firstSphere, geom::Primitive{ geom::Sphere{.center{0., -1000., 0.}, .radius = 1000. } });
     ecs.addComponent(firstSphere, render::Material{ .albedo = perlin_tex });
     ecs.addComponent(firstSphere, geom::Bounds{});
+    ecs.addComponent(firstSphere, geom::makeTransform({0.,0.,0.},0.,0.,0.));
 
     const Entity secondSphere = ecs.createEntity();
     ecs.addComponent(secondSphere, geom::Primitive{ geom::Sphere{.center{0., 2., 0.}, .radius = 2. } });
     ecs.addComponent(secondSphere, render::Material{ .albedo = perlin_tex });
     ecs.addComponent(secondSphere, geom::Bounds{});
+    ecs.addComponent(secondSphere, geom::makeTransform({0.,0.,0.},0.,0.,0.));
 
     const Entity light = ecs.createEntity();
     ecs.addComponent(light, geom::Primitive{ geom::makeQuad({3.,1.,-2.},{2.,0.,0.},{0.,2.,0.}) });
     ecs.addComponent(light, render::Material{ .albedo = emissive,  .is_emissive = true });
     ecs.addComponent(light, geom::Bounds{});
+    ecs.addComponent(light, geom::makeTransform({0.,0.,0.},0.,0.,0.));
 
     const Entity lightSphere = ecs.createEntity();
     ecs.addComponent(lightSphere, geom::Primitive{ geom::Sphere{.center{0., 7., 0.}, .radius = 2. } });
     ecs.addComponent(lightSphere, render::Material{ .albedo = emissive, .is_emissive = true });
     ecs.addComponent(lightSphere, geom::Bounds{});
+    ecs.addComponent(lightSphere, geom::makeTransform({0.,0.,0.},0.,0.,0.));
 
     const int channels = 3; // RGB
 
@@ -536,8 +568,9 @@ int simple_light() {
         });
 
     // TODO: implement view cache invalidation, probably via registration in the ecs
-    View<geom::Primitive, geom::Bounds> bounds_view{
+    View<geom::Primitive, geom::Transform, geom::Bounds> bounds_view{
             ecs.getComponentArray<geom::Primitive>(),
+            ecs.getComponentArray<geom::Transform>(),
             ecs.getComponentArray<geom::Bounds>()
     };
 
@@ -573,6 +606,34 @@ int simple_light() {
     return 0;
 }
 
+
+
+void make_cube(ECS& ecs, const point3& a, const point3& b, const render::Material& material) {
+    auto min = point3(std::fmin(a.x, b.x), std::fmin(a.y, b.y), std::fmin(a.z, b.z));
+    auto max = point3(std::fmax(a.x, b.x), std::fmax(a.y, b.y), std::fmax(a.z, b.z));
+
+    auto dx = vec3(max.x - min.x, 0, 0);
+    auto dy = vec3(0, max.y - min.y, 0);
+    auto dz = vec3(0, 0, max.z - min.z);
+
+    std::array<geom::Primitive, 6> quads{ {
+        geom::Primitive{geom::makeQuad(point3(min.x, min.y, max.z), dx, dy)}, // front
+        geom::Primitive{geom::makeQuad(point3(max.x, min.y, max.z), -dz, dy)}, // right
+        geom::Primitive{geom::makeQuad(point3(max.x, min.y, min.z), -dx, dy)}, // back
+        geom::Primitive{geom::makeQuad(point3(min.x, min.y, min.z), dz, dy)}, // left
+        geom::Primitive{geom::makeQuad(point3(min.x, max.y, max.z), dx, -dz)}, // top
+        geom::Primitive{geom::makeQuad(point3(min.x, min.y, min.z), dx, dz)}, // bottom 
+    } };
+
+    for (const auto& quad : quads) {
+        const Entity ent = ecs.createEntity();
+        ecs.addComponent(ent, quad);
+        ecs.addComponent(ent, material);
+        ecs.addComponent(ent, geom::Bounds{});
+        ecs.addComponent(ent, geom::makeTransform({0.,0.,0.},0.,0.,0.));
+    }
+}
+
 int cornell_box() {
     ECS ecs;
 
@@ -581,6 +642,7 @@ int cornell_box() {
     ecs.registerComponent<geom::Primitive>();
     ecs.registerComponent<render::Material>();
     ecs.registerComponent<geom::Bounds>();
+    ecs.registerComponent<geom::Transform>();
 
     auto& renderSystem = ecs.registerSystem<render::RenderSystem>();
     auto& boundsSystem = ecs.registerSystem<geom::BoundsUpdateSystem >();
@@ -588,16 +650,6 @@ int cornell_box() {
     EntityManager entityManager;
 
     render::TextureManager textures;
-
-    // auto red = make_shared<lambertian>(color(.65, .05, .05));
-    // auto white = make_shared<lambertian>(color(.73, .73, .73));
-    // auto green = make_shared<lambertian>(color(.12, .45, .15));
-    // auto light = make_shared<diffuse_light>(color(15, 15, 15));
-
-    // world.add(make_shared<quad>(point3(555, 0, 0), vec3(0, 555, 0), vec3(0, 0, 555), green));
-    // world.add(make_shared<quad>(point3(0, 0, 0), vec3(0, 555, 0), vec3(0, 0, 555), red));
-    // world.add(make_shared<quad>(point3(343, 554, 332), vec3(-130, 0, 0), vec3(0, 0, -105), light));
-
 
     render::TextureID red = textures.add(render::SolidTexture{ .albedo{.65, .05, .05} });
     render::TextureID white = textures.add(render::SolidTexture{ .albedo{.73, .73, .73} });
@@ -608,39 +660,64 @@ int cornell_box() {
     ecs.addComponent(quad1, geom::Primitive{ geom::makeQuad({555, 0, 0},{0, 555, 0},{0, 0, 555}) });
     ecs.addComponent(quad1, render::Material{ .albedo = green });
     ecs.addComponent(quad1, geom::Bounds{});
+    ecs.addComponent(quad1, geom::makeTransform({0.,0.,0.},0.,0.,0.));
 
     const Entity quad2 = ecs.createEntity();
     ecs.addComponent(quad2, geom::Primitive{ geom::makeQuad({0, 0, 0},{0, 555, 0},{0, 0, 555}) });
     ecs.addComponent(quad2, render::Material{ .albedo = red });
     ecs.addComponent(quad2, geom::Bounds{});
+    ecs.addComponent(quad2, geom::makeTransform({0.,0.,0.},0.,0.,0.));
 
     const Entity quad3 = ecs.createEntity();
     ecs.addComponent(quad3, geom::Primitive{ geom::makeQuad({343, 554, 332},{-130, 0, 0},{0, 0, -105}) });
     ecs.addComponent(quad3, render::Material{ .albedo = light, .is_emissive = true });
     ecs.addComponent(quad3, geom::Bounds{});
+    ecs.addComponent(quad3, geom::makeTransform({0.,0.,0.},0.,0.,0.));
 
-
-    // world.add(make_shared<quad>(point3(0, 0, 0), vec3(555, 0, 0), vec3(0, 0, 555), white));
-// world.add(make_shared<quad>(point3(555, 555, 555), vec3(-555, 0, 0), vec3(0, 0, -555), white));
-// world.add(make_shared<quad>(point3(0, 0, 555), vec3(555, 0, 0), vec3(0, 555, 0), white));
 
 
     const Entity quad4 = ecs.createEntity();
     ecs.addComponent(quad4, geom::Primitive{ geom::makeQuad({0, 0, 0},{555, 0, 0},{0, 0, 555}) });
     ecs.addComponent(quad4, render::Material{ .albedo = white });
     ecs.addComponent(quad4, geom::Bounds{});
+    ecs.addComponent(quad4, geom::makeTransform({0.,0.,0.},0.,0.,0.));
+
 
 
     const Entity quad5 = ecs.createEntity();
     ecs.addComponent(quad5, geom::Primitive{ geom::makeQuad({555, 555, 555},{-555, 0, 0},{0, 0, -555}) });
     ecs.addComponent(quad5, render::Material{ .albedo = white });
     ecs.addComponent(quad5, geom::Bounds{});
+    ecs.addComponent(quad5, geom::makeTransform({0.,0.,0.},0.,0.,0.));
+
 
 
     const Entity quad6 = ecs.createEntity();
     ecs.addComponent(quad6, geom::Primitive{ geom::makeQuad({0, 0, 555},{555, 0, 0},{0, 555, 0}) });
     ecs.addComponent(quad6, render::Material{ .albedo = white });
     ecs.addComponent(quad6, geom::Bounds{});
+    ecs.addComponent(quad6, geom::makeTransform({0.,0.,0.},0.,0.,0.));
+
+
+
+
+    const Entity cube1 = ecs.createEntity();
+    ecs.addComponent(cube1, geom::Primitive{ geom::makeCube({130, 0, 65},{295, 165, 230}) });
+    ecs.addComponent(cube1, render::Material{ .albedo = white });
+    ecs.addComponent(cube1, geom::Bounds{});
+    ecs.addComponent(cube1, geom::makeTransform({0.,0.,0.},0.,0.,0.));
+
+
+    const Entity cube2 = ecs.createEntity();
+    ecs.addComponent(cube2, geom::Primitive{ geom::makeCube({265, 0, 295},{430, 330, 460}) });
+    ecs.addComponent(cube2, render::Material{ .albedo = white });
+    ecs.addComponent(cube2, geom::Bounds{});
+    ecs.addComponent(cube2, geom::makeTransform({0.,0.,0.},0.,0.,0.));
+
+
+    // make_cube(ecs,{130, 0, 65},{295, 165, 230},render::Material{ .albedo = white });
+    // make_cube(ecs,{265, 0, 295},{430, 330, 460},render::Material{ .albedo = white });
+
 
     const int channels = 3; // RGB
 
@@ -655,8 +732,9 @@ int cornell_box() {
         });
 
     // TODO: implement view cache invalidation, probably via registration in the ecs
-    View<geom::Primitive, geom::Bounds> bounds_view{
+    View<geom::Primitive, geom::Transform, geom::Bounds> bounds_view{
             ecs.getComponentArray<geom::Primitive>(),
+            ecs.getComponentArray<geom::Transform>(),
             ecs.getComponentArray<geom::Bounds>()
     };
 

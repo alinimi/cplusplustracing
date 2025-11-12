@@ -18,8 +18,9 @@ using namespace indicators;
 namespace render {
 
     struct HitChecker {
-        std::optional<HitRecord> operator()(const geom::Quad& quad) const;
         std::optional<HitRecord> operator()(const geom::Sphere& sphere) const;
+        std::optional<HitRecord> operator()(const geom::Quad& quad) const;
+        std::optional<HitRecord> operator()(const geom::Cube& cube) const;
 
         const Ray& r;
         const geom::Interval& ray_t;
