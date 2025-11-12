@@ -12,10 +12,14 @@ namespace geom {
     };
     //Euler angles, applied in yxz order
     inline Transform makeTransform(const vec3& offset, double yaw, double pitch, double roll) {
-        auto otw = glm::yawPitchRoll(yaw, pitch, roll);
-        otw = otw*glm::translate(mat4(1.0f), -offset);
+        auto otw = glm::yawPitchRoll(
+            geom::degrees_to_radians(yaw),
+            geom::degrees_to_radians(pitch),
+            geom::degrees_to_radians(roll)
+        );
+        otw = glm::translate(mat4(1.0f), offset) * otw;
         auto wto = glm::inverse(otw);
-        return {wto,otw};
+        return { wto,otw };
 
     }
 

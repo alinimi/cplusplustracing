@@ -702,17 +702,17 @@ int cornell_box() {
 
 
     const Entity cube1 = ecs.createEntity();
-    ecs.addComponent(cube1, geom::Primitive{ geom::makeCube({130, 0, 65},{295, 165, 230}) });
+    ecs.addComponent(cube1, geom::Primitive{ geom::makeCube({0,0,0},{165,330,165}) });
     ecs.addComponent(cube1, render::Material{ .albedo = white });
     ecs.addComponent(cube1, geom::Bounds{});
-    ecs.addComponent(cube1, geom::makeTransform({0.,0.,0.},0.,0.,0.));
+    ecs.addComponent(cube1, geom::makeTransform({265,0,295},15.,0.,0.));
 
 
     const Entity cube2 = ecs.createEntity();
-    ecs.addComponent(cube2, geom::Primitive{ geom::makeCube({265, 0, 295},{430, 330, 460}) });
+    ecs.addComponent(cube2, geom::Primitive{ geom::makeCube({0,0,0},{165,165,165}) });
     ecs.addComponent(cube2, render::Material{ .albedo = white });
     ecs.addComponent(cube2, geom::Bounds{});
-    ecs.addComponent(cube2, geom::makeTransform({0.,0.,0.},0.,0.,0.));
+    ecs.addComponent(cube2, geom::makeTransform({130,0,65},-18.,0.,0.));
 
 
     // make_cube(ecs,{130, 0, 65},{295, 165, 230},render::Material{ .albedo = white });
